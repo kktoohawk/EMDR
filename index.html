@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="es"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMDkyNzYwNDE3NzE0NzEyODQwOCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzY1OWI5MTc0ZWUxNmM5M2JfY2xpZW50ZXMtd2hhdHNhcHAuaHRtbC0zOTUifSwiZXhwIjoxNzk1ODczMDQyLCJpYXQiOjE3OTU4Njk0NDIsImFsZyI6IlJTMjU2In0.ZnP9KpowikqBidgy2F7bO4GGuP-VNvzPbT74oeqKEUcTaoPeRRyN5qJnm1b3PiAACqYazUFhb6dfDUpbPFLOsPx2rsuKsqRecws6Xc55jWPfy_JDY7GML0s1l_W3wYFOxRL51yp7WHFwpZ58Q8jsUJZtL_qCIX9JdQ-W-07u4QF3SDOcXRnX2Hg5iOE1_NS9HuEU5DRYJsx7L2vgxwr283XJDP4Xy3Ff3CNNPsJFT434xLe-VqsalqdiA9e7Cjbjs4A8Q_5XLW0eZGD6fCzJUNsedoVTRNKh2Wt0BVwdXtr-Qq1YJPz1hiNOhHvBA12b_LD1xINuxXAqPQx8FM54dg","c_659b9174ee16c93b_clientes-whatsapp.html-395")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Clientes para WhatsApp</title>
+    <!-- Tailwind CSS para estilos modernos y responsivos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tipografía Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <!-- SheetJS (XLSX) para leer y generar archivos Excel/CSV en el navegador -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .toast-enter {
+            animation: slideUp 0.22s ease-out forwards;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-4{bottom:1rem}.left-3\.5{left:0.875rem}.right-2\.5{right:0.625rem}.right-4{right:1rem}.top-0{top:0px}.top-1\/2{top:50%}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-14{height:3.5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-14{width:3.5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-full{width:100%}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-10{padding:2.5rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-3{padding-bottom:0.75rem}.pl-10{padding-left:2.5rem}.pr-9{padding-right:2.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.text-center{text-align:center}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-wider{letter-spacing:0.05em}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-emerald-500:hover{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-emerald-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(16 185 129 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:mx-0{margin-left:0px;margin-right:0px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:p-5{padding:1.25rem}.sm\:px-0{padding-left:0px;padding-right:0px}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-left{text-align:left}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:col-span-3{grid-column:span 3 / span 3}.md\:col-span-7{grid-column:span 7 / span 7}.md\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:px-8{padding-left:2rem;padding-right:2rem}}@media (min-width: 1280px){.xl\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}</style></head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Cabecera principal de la aplicación -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Clientes WhatsApp</h1>
+                    <p class="text-xs text-slate-500">Base de datos desde Excel · Copia rápida para WhatsApp</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="abrirModalCliente()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>Nuevo cliente</span>
+                </button>
+
+                <label for="input-excel-header" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    <span>Subir Excel / CSV</span>
+                </label>
+                <input id="input-excel-header" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+
+                <button type="button" onclick="abrirModalNube()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                    </svg>
+                    <span>Alojar Gratis y Sincronizar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Zona de carga por arrastrar y soltar -->
+        <section id="drop-zone" class="bg-white border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-4 sm:p-5 transition">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 text-center sm:text-left">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mx-auto sm:mx-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-800">Arrastra aquí tu archivo Excel (.xlsx, .xls) o CSV</p>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Columnas compatibles: <span class="font-medium text-slate-700">Nombre, Teléfono, Teléfono 2, Dirección, Población, Provincia, Código Postal</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="cargarDatosEjemplo()" class="px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+                        Cargar ejemplo
+                    </button>
+                    <label for="input-excel-drop" class="px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition cursor-pointer">
+                        Seleccionar archivo
+                    </label>
+                    <input id="input-excel-drop" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra de búsqueda, filtros y acciones masivas -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-7 relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"></path>
+                    </svg>
+                    <input id="input-busqueda" type="text" oninput="manejarCambioBusqueda()" placeholder="Buscar por nombre, teléfono, teléfono 2, dirección, población o CP..." class="w-full pl-10 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                    <button id="btn-limpiar-busqueda" type="button" onclick="limpiarBusqueda()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer" title="Limpiar búsqueda">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="md:col-span-3">
+                    <select id="select-provincia" onchange="aplicarFiltrosYRenderizar()" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition cursor-pointer"><option value="">Todas las provincias</option></select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <select id="select-orden" onchange="aplicarFiltrosYRenderizar()" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition cursor-pointer">
+                        <option value="orden-original">Orden original</option>
+                        <option value="nombre-asc">Nombre (A-Z)</option>
+                        <option value="nombre-desc">Nombre (Z-A)</option>
+                        <option value="poblacion-asc">Población (A-Z)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                <div class="flex items-center gap-2 text-sm text-slate-600">
+                    <span>Mostrando</span>
+                    <span id="count-visible" class="font-bold text-slate-900">0</span>
+                    <span>de</span>
+                    <span id="count-total" class="font-bold text-slate-900">0</span>
+                    <span>clientes</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-eliminar-filtrados" type="button" onclick="confirmarEliminarFiltrados()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        <span>Eliminar filtrados</span>
+                    </button>
+
+                    <button id="btn-deduplicar-telefonos" type="button" onclick="confirmarEliminarDuplicadosTelefono()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"></path>
+                        </svg>
+                        <span>Limpiar teléfonos duplicados</span>
+                    </button>
+
+                    <button type="button" onclick="descargarPlantillaExcel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <span>Plantilla Excel</span>
+                    </button>
+
+                    <button id="btn-borrar-todo" type="button" onclick="confirmarLimpiarDatos()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        <span>Borrar todo</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Estado vacío -->
+        <div id="empty-state" class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+            </div>
+            <div class="max-w-md mx-auto space-y-1">
+                <h2 class="text-base font-bold text-slate-900">Aún no tienes clientes cargados</h2>
+                <p class="text-sm text-slate-500">Sube un archivo Excel o CSV, crea un cliente manualmente o carga un ejemplo para probar el copiado para WhatsApp.</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+                <label for="input-excel-empty" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition cursor-pointer">
+                    Subir Excel / CSV
+                </label>
+                <input id="input-excel-empty" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+                <button type="button" onclick="cargarDatosEjemplo()" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+                    Cargar datos de ejemplo
+                </button>
+            </div>
+        </div>
+
+        <!-- Estado sin coincidencias -->
+        <div id="no-results" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+            <p class="text-base font-bold text-slate-900">No se encontraron clientes con ese filtro</p>
+            <p class="text-sm text-slate-500">Prueba con otro término de búsqueda o limpia la provincia seleccionada.</p>
+            <button type="button" onclick="resetearFiltros()" class="px-4 py-2 text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition cursor-pointer">
+                Restablecer filtros
+            </button>
+        </div>
+
+        <!-- Cuadrícula de tarjetas de clientes -->
+        <section id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+
+        <!-- Botón para cargar más tarjetas -->
+        <div id="load-more-container" class="hidden text-center pt-2">
+            <button id="btn-cargar-mas" type="button" onclick="cargarMasClientes()" class="px-5 py-2.5 text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl shadow-2xs transition cursor-pointer">
+                Mostrar más clientes
+            </button>
+        </div>
+    </main>
+
+    <!-- Modal de Confirmación Genérico -->
+    <div id="modal-confirmar" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+                <h3 id="modal-confirmar-titulo" class="text-lg font-bold text-slate-900">Confirmar acción</h3>
+            </div>
+            <p id="modal-confirmar-texto" class="text-sm text-slate-600 leading-relaxed"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="cerrarModalConfirmar()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancelar</button>
+                <button id="btn-confirmar-accion" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl cursor-pointer">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Crear o Editar Cliente -->
+    <div id="modal-cliente" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="modal-cliente-titulo" class="text-lg font-bold text-slate-900">Nuevo cliente</h3>
+                <button type="button" onclick="cerrarModalCliente()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="form-cliente" onsubmit="guardarClienteFormulario(event)" class="space-y-3.5">
+                <input id="cliente-id" type="hidden">
+
+                <div>
+                    <label for="cliente-nombre" class="block text-xs font-semibold text-slate-700 mb-1">Nombre *</label>
+                    <input id="cliente-nombre" type="text" required="" placeholder="Ej. Leticia molero" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="cliente-telefono" class="block text-xs font-semibold text-slate-700 mb-1">Teléfono</label>
+                        <input id="cliente-telefono" type="text" placeholder="Ej. 666873981" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label for="cliente-telefono2" class="block text-xs font-semibold text-slate-700 mb-1">Teléfono 2</label>
+                        <input id="cliente-telefono2" type="text" placeholder="Ej. 952112233" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="cliente-direccion" class="block text-xs font-semibold text-slate-700 mb-1">Dirección</label>
+                    <input id="cliente-direccion" type="text" placeholder="Ej. Calle Diego de Almaguer 5, 2-6" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="cliente-poblacion" class="block text-xs font-semibold text-slate-700 mb-1">Población</label>
+                        <input id="cliente-poblacion" type="text" placeholder="Ej. Málaga" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label for="cliente-provincia" class="block text-xs font-semibold text-slate-700 mb-1">Provincia</label>
+                        <input id="cliente-provincia" type="text" placeholder="Ej. Málaga" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label for="cliente-cp" class="block text-xs font-semibold text-slate-700 mb-1">Código postal</label>
+                        <input id="cliente-cp" type="text" placeholder="Ej. 29005" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="cerrarModalCliente()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl cursor-pointer">Guardar cliente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Alojamiento Gratuito y Sincronización con Google Sheets -->
+    <div id="modal-nube" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-5 my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Alojar Gratis y Sincronizar</h3>
+                    <p class="text-xs text-slate-500">Publica en Internet gratis y comparte datos entre dispositivos</p>
+                </div>
+                <button type="button" onclick="cerrarModalNube()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Paso 1 · Alojar gratis en 30 segundos</span>
+                    <button type="button" onclick="descargarAppComoIndex()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        <span>Descargar index.html</span>
+                    </button>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Descarga <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">index.html</code> y suéltalo en <strong>app.netlify.com/drop</strong>, <strong>tiiny.host</strong> o <strong>GitHub Pages</strong>. Al instante obtendrás tu enlace público <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">https://...</code> para abrirlo desde cualquier móvil u ordenador.
+                </p>
+            </div>
+
+            <div class="space-y-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-700 block">Paso 2 · Sincronizar desde Google Sheets (CSV publicado)</span>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    En Google Sheets ve a <strong>Archivo → Compartir → Publicar en la web</strong>, elige <strong>Valores separados por comas (.csv)</strong> y pega aquí el enlace para cargar los mismos clientes en cualquier dispositivo:
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="input-sheets-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="flex-1 px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button type="button" onclick="sincronizarDesdeSheets()" class="px-4 py-2 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition cursor-pointer shrink-0">
+                        Sincronizar ahora
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor de notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script>
+        const STORAGE_KEY = 'clientes_whatsapp_db_v2';
+        const SHEETS_URL_KEY = 'clientes_whatsapp_sheets_csv_url_v1';
+        const LOTE_TAMANO = 40;
+        const MAX_LOCALSTORAGE_CLIENTES = 2500;
+
+        let clientes = [];
+        let clientesFiltradosActuales = [];
+        let limiteMostrado = LOTE_TAMANO;
+        let temporizadorBusqueda = null;
+        let frameRenderizado = null;
+        let workerParseo = null;
+        let accionConfirmacionPendiente = null;
+
+        function escaparHTML(texto) {
+            return String(texto || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normalizarTexto(texto) {
+            return String(texto || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
+        function normalizarTelefonoClave(telefono) {
+            return String(telefono || '').replace(/\D+/g, '').trim();
+        }
+
+        function enriquecerCliente(raw, indexFallback = 0) {
+            const cliente = {
+                id: raw.id || `cli_${Date.now()}_${indexFallback}_${Math.random().toString(36).slice(2, 7)}`,
+                nombre: String(raw.nombre || '').trim(),
+                telefono: String(raw.telefono || '').trim(),
+                telefono2: String(raw.telefono2 || '').trim(),
+                direccion: String(raw.direccion || '').trim(),
+                poblacion: String(raw.poblacion || '').trim(),
+                provincia: String(raw.provincia || '').trim(),
+                codigoPostal: String(raw.codigoPostal || '').trim()
+            };
+
+            const cadenaBuscable = [
+                cliente.nombre,
+                cliente.telefono,
+                cliente.telefono2,
+                cliente.direccion,
+                cliente.poblacion,
+                cliente.provincia,
+                cliente.codigoPostal
+            ].join(' ');
+
+            cliente._busqueda = normalizarTexto(cadenaBuscable);
+            cliente._telLimpio = normalizarTelefonoClave(cliente.telefono);
+            cliente._tel2Limpio = normalizarTelefonoClave(cliente.telefono2);
+            return cliente;
+        }
+
+        function mostrarToast(titulo, mensaje) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'toast-enter pointer-events-auto bg-slate-900 text-white rounded-xl p-3.5 shadow-xl border border-slate-700 flex items-start gap-3';
+            toast.innerHTML = `
+                <div class="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 shrink-0"></div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold text-white">${escaparHTML(titulo)}</p>
+                    <p class="text-xs text-slate-300 mt-0.5 leading-snug">${escaparHTML(mensaje)}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.2s ease';
+                setTimeout(() => toast.remove(), 200);
+            }, 3200);
+        }
+
+        function guardarEnLocalStorage() {
+            try {
+                if (clientes.length > MAX_LOCALSTORAGE_CLIENTES) {
+                    return;
+                }
+                const datosLimpios = clientes.map(({ _busqueda, _telLimpio, _tel2Limpio, ...resto }) => resto);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(datosLimpios));
+            } catch (error) {
+                console.error('Error guardando en localStorage:', error);
+                mostrarToast('Aviso de almacenamiento', 'No se pudo guardar en el navegador (posible límite de espacio).');
+            }
+        }
+
+        function cargarDesdeLocalStorage() {
+            try {
+                const guardado = localStorage.getItem(STORAGE_KEY);
+                if (!guardado) return;
+                const parsed = JSON.parse(guardado);
+                if (Array.isArray(parsed)) {
+                    clientes = parsed
+                        .map((item, idx) => enriquecerCliente(item, idx))
+                        .filter(c => c.nombre || c.telefono || c.telefono2 || c.direccion || c.poblacion);
+                }
+            } catch (error) {
+                console.error('Error leyendo localStorage:', error);
+            }
+        }
+
+        function actualizarSelectorProvincias() {
+            const select = document.getElementById('select-provincia');
+            const valorActual = select.value;
+
+            const provinciasUnicas = [...new Set(
+                clientes
+                    .map(c => c.provincia.trim())
+                    .filter(Boolean)
+            )].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+            const opciones = ['<option value="">Todas las provincias</option>'];
+            for (const prov of provinciasUnicas) {
+                opciones.push(`<option value="${escaparHTML(prov)}">${escaparHTML(prov)}</option>`);
+            }
+            select.innerHTML = opciones.join('');
+
+            if (provinciasUnicas.includes(valorActual)) {
+                select.value = valorActual;
+            } else {
+                select.value = '';
+            }
+        }
+
+        function manejarCambioBusqueda() {
+            const input = document.getElementById('input-busqueda');
+            const btnLimpiar = document.getElementById('btn-limpiar-busqueda');
+            btnLimpiar.classList.toggle('hidden', !input.value);
+
+            if (frameRenderizado) {
+                cancelAnimationFrame(frameRenderizado);
+                frameRenderizado = null;
+            }
+
+            clearTimeout(temporizadorBusqueda);
+            const delay = clientes.length > 1500 ? 220 : 120;
+            temporizadorBusqueda = setTimeout(() => {
+                limiteMostrado = LOTE_TAMANO;
+                aplicarFiltrosYRenderizar();
+            }, delay);
+        }
+
+        function limpiarBusqueda() {
+            const input = document.getElementById('input-busqueda');
+            input.value = '';
+            document.getElementById('btn-limpiar-busqueda').classList.add('hidden');
+            limiteMostrado = LOTE_TAMANO;
+            aplicarFiltrosYRenderizar();
+            input.focus();
+        }
+
+        function resetearFiltros() {
+            document.getElementById('input-busqueda').value = '';
+            document.getElementById('btn-limpiar-busqueda').classList.add('hidden');
+            document.getElementById('select-provincia').value = '';
+            document.getElementById('select-orden').value = 'orden-original';
+            limiteMostrado = LOTE_TAMANO;
+            aplicarFiltrosYRenderizar();
+        }
+
+        function cargarMasClientes() {
+            limiteMostrado += LOTE_TAMANO;
+            aplicarFiltrosYRenderizar();
+        }
+
+        function renderTarjetaCliente(cliente) {
+            const idEsc = escaparHTML(cliente.id);
+            const nombre = escaparHTML(cliente.nombre || 'Sin nombre');
+            const telefono = escaparHTML(cliente.telefono || '—');
+            const telefono2 = escaparHTML(cliente.telefono2 || '');
+            const direccion = escaparHTML(cliente.direccion || '—');
+            const poblacion = escaparHTML(cliente.poblacion || '');
+            const provincia = escaparHTML(cliente.provincia || '');
+            const cp = escaparHTML(cliente.codigoPostal || '');
+
+            const lineaUbicacion = [cp, poblacion, provincia ? `(${provincia})` : ''].filter(Boolean).join(' ');
+
+            return `
+                <article class="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 p-4 sm:p-5 shadow-2xs flex flex-col justify-between gap-4 transition">
+                    <div class="space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <h2 class="text-base font-bold text-slate-900 leading-snug break-words">${nombre}</h2>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="abrirModalCliente('${idEsc}')" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer" title="Editar cliente">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </button>
+                                <button type="button" onclick="eliminarClienteIndividual('${idEsc}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Eliminar cliente">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                            <p class="flex items-center gap-2">
+                                <span class="text-slate-400 shrink-0">📞</span>
+                                <span class="font-medium">${telefono}</span>
+                            </p>
+                            ${telefono2 ? `
+                            <p class="flex items-center gap-2">
+                                <span class="text-slate-400 shrink-0">📞</span>
+                                <span class="text-slate-600">Tel. 2: <span class="font-medium text-slate-800">${telefono2}</span></span>
+                            </p>` : ''}
+                            <p class="flex items-start gap-2">
+                                <span class="text-slate-400 shrink-0 mt-0.5">📍</span>
+                                <span class="break-words">${direccion}</span>
+                            </p>
+                        </div>
+
+                        ${lineaUbicacion ? `
+                        <div class="pt-1 flex flex-wrap gap-1.5 text-xs text-slate-500">
+                            <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg font-medium">${escaparHTML(lineaUbicacion)}</span>
+                        </div>` : ''}
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="copiarParaWhatsApp('${idEsc}')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span>Copiar para WhatsApp</span>
+                        </button>
+                        <button type="button" onclick="abrirEnWhatsApp('${idEsc}')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                            </svg>
+                            <span>Abrir WhatsApp</span>
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        function aplicarFiltrosYRenderizar() {
+            const textoBusqueda = normalizarTexto(document.getElementById('input-busqueda').value);
+            const provinciaSeleccionada = document.getElementById('select-provincia').value;
+            const ordenSeleccionado = document.getElementById('select-orden').value;
+
+            const terminos = textoBusqueda ? textoBusqueda.split(/\s+/).filter(Boolean) : [];
+
+            let filtrados = clientes.filter(cliente => {
+                if (provinciaSeleccionada && cliente.provincia.trim() !== provinciaSeleccionada) {
+                    return false;
+                }
+                if (terminos.length > 0) {
+                    for (let i = 0; i < terminos.length; i++) {
+                        if (!cliente._busqueda.includes(terminos[i])) {
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            });
+
+            if (ordenSeleccionado === 'nombre-asc') {
+                filtrados = [...filtrados].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
+            } else if (ordenSeleccionado === 'nombre-desc') {
+                filtrados = [...filtrados].sort((a, b) => b.nombre.localeCompare(a.nombre, 'es', { sensitivity: 'base' }));
+            } else if (ordenSeleccionado === 'poblacion-asc') {
+                filtrados = [...filtrados].sort((a, b) => a.poblacion.localeCompare(b.poblacion, 'es', { sensitivity: 'base' }));
+            }
+
+            clientesFiltradosActuales = filtrados;
+
+            document.getElementById('count-visible').textContent = filtrados.length;
+            document.getElementById('count-total').textContent = clientes.length;
+
+            const hayClientes = clientes.length > 0;
+            document.getElementById('btn-deduplicar-telefonos').classList.toggle('hidden', clientes.length < 2);
+            document.getElementById('btn-borrar-todo').classList.toggle('hidden', !hayClientes);
+
+            const hayFiltroActivo = Boolean(textoBusqueda || provinciaSeleccionada);
+            document.getElementById('btn-eliminar-filtrados').classList.toggle('hidden', !hayFiltroActivo || filtrados.length === 0);
+
+            const emptyState = document.getElementById('empty-state');
+            const noResults = document.getElementById('no-results');
+            const grid = document.getElementById('clients-grid');
+            const loadMoreContainer = document.getElementById('load-more-container');
+
+            if (!hayClientes) {
+                emptyState.classList.remove('hidden');
+                noResults.classList.add('hidden');
+                grid.innerHTML = '';
+                loadMoreContainer.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            if (filtrados.length === 0) {
+                noResults.classList.remove('hidden');
+                grid.innerHTML = '';
+                loadMoreContainer.classList.add('hidden');
+                return;
+            }
+
+            noResults.classList.add('hidden');
+
+            if (frameRenderizado) {
+                cancelAnimationFrame(frameRenderizado);
+            }
+
+            frameRenderizado = requestAnimationFrame(() => {
+                const visibles = filtrados.slice(0, limiteMostrado);
+                grid.innerHTML = visibles.map(renderTarjetaCliente).join('');
+
+                if (filtrados.length > limiteMostrado) {
+                    const restantes = filtrados.length - limiteMostrado;
+                    document.getElementById('btn-cargar-mas').textContent = `Mostrar más clientes (${restantes} restantes)`;
+                    loadMoreContainer.classList.remove('hidden');
+                } else {
+                    loadMoreContainer.classList.add('hidden');
+                }
+                frameRenderizado = null;
+            });
+        }
+
+        function mapearFilaExcel(fila, idx = 0) {
+            const entradas = Object.entries(fila || {});
+            const getValor = (patrones) => {
+                for (const [claveRaw, valorRaw] of entradas) {
+                    const claveNorm = normalizarTexto(claveRaw).replace(/[^a-z0-9]/g, '');
+                    for (const patron of patrones) {
+                        if (claveNorm === patron || claveNorm.includes(patron)) {
+                            const val = valorRaw === null || valorRaw === undefined ? '' : String(valorRaw).trim();
+                            if (val !== '') return val;
+                        }
+                    }
+                }
+                return '';
+            };
+
+            let telefono = getValor(['telefono', 'telefon', 'tel', 'movil', 'celular', 'whatsapp', 'tfno', 'telefono1', 'tel1']);
+            let telefono2 = getValor(['telefono2', 'telefon2', 'tel2', 'movil2', 'segundo telefono', 'segundotelefono', 'tfno2', 'otro telefono', 'otrotelefono']);
+
+            if (!telefono2) {
+                const columnasTel = entradas
+                    .filter(([k, v]) => {
+                        const kn = normalizarTexto(k);
+                        return (kn.includes('tel') || kn.includes('movil') || kn.includes('tfno') || kn.includes('celular')) && String(v || '').trim() !== '';
+                    })
+                    .map(([, v]) => String(v).trim());
+
+                if (columnasTel.length >= 2) {
+                    if (!telefono) telefono = columnasTel[0];
+                    if (columnasTel[1] !== telefono) telefono2 = columnasTel[1];
+                }
+            }
+
+            const nombre = getValor(['nombre', 'cliente', 'razon social', 'razonsocial', 'nombre y apellidos', 'nombreyapellidos', 'contacto']);
+            const direccion = getValor(['direccion', 'domicilio', 'calle', 'direccion completa', 'direccioncompleta']);
+            const poblacion = getValor(['poblacion', 'ciudad', 'localidad', 'municipio']);
+            const provincia = getValor(['provincia', 'estado', 'region']);
+            const codigoPostal = getValor(['codigo postal', 'codigopostal', 'cp', 'c.p.', 'postal', 'zip']);
+
+            return enriquecerCliente({
+                nombre,
+                telefono,
+                telefono2,
+                direccion,
+                poblacion,
+                provincia,
+                codigoPostal
+            }, idx);
+        }
+
+        function obtenerWorkerParseo() {
+            if (workerParseo) return workerParseo;
+            if (typeof Worker === 'undefined' || typeof XLSX === 'undefined') return null;
+
+            const codigoWorker = `
+                importScripts('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
+
+                function normalizarTextoW(texto) {
+                    return String(texto || '')
+                        .toLowerCase()
+                        .normalize('NFD')
+                        .replace(/[\\u0300-\\u036f]/g, '')
+                        .trim();
+                }
+
+                function normalizarTelefonoClaveW(telefono) {
+                    return String(telefono || '').replace(/\\D+/g, '').trim();
+                }
+
+                function mapearFilaW(fila, idx) {
+                    const entradas = Object.entries(fila || {});
+                    const getValor = (patrones) => {
+                        for (const [claveRaw, valorRaw] of entradas) {
+                            const claveNorm = normalizarTextoW(claveRaw).replace(/[^a-z0-9]/g, '');
+                            for (const patron of patrones) {
+                                if (claveNorm === patron || claveNorm.includes(patron)) {
+                                    const val = valorRaw === null || valorRaw === undefined ? '' : String(valorRaw).trim();
+                                    if (val !== '') return val;
+                                }
+                            }
+                        }
+                        return '';
+                    };
+
+                    let telefono = getValor(['telefono', 'telefon', 'tel', 'movil', 'celular', 'whatsapp', 'tfno', 'telefono1', 'tel1']);
+                    let telefono2 = getValor(['telefono2', 'telefon2', 'tel2', 'movil2', 'segundo telefono', 'segundotelefono', 'tfno2', 'otro telefono', 'otrotelefono']);
+
+                    if (!telefono2) {
+                        const columnasTel = entradas
+                            .filter(([k, v]) => {
+                                const kn = normalizarTextoW(k);
+                                return (kn.includes('tel') || kn.includes('movil') || kn.includes('tfno') || kn.includes('celular')) && String(v || '').trim() !== '';
+                            })
+                            .map(([, v]) => String(v).trim());
+
+                        if (columnasTel.length >= 2) {
+                            if (!telefono) telefono = columnasTel[0];
+                            if (columnasTel[1] !== telefono) telefono2 = columnasTel[1];
+                        }
+                    }
+
+                    const nombre = getValor(['nombre', 'cliente', 'razon social', 'razonsocial', 'nombre y apellidos', 'nombreyapellidos', 'contacto']);
+                    const direccion = getValor(['direccion', 'domicilio', 'calle', 'direccion completa', 'direccioncompleta']);
+                    const poblacion = getValor(['poblacion', 'ciudad', 'localidad', 'municipio']);
+                    const provincia = getValor(['provincia', 'estado', 'region']);
+                    const codigoPostal = getValor(['codigo postal', 'codigopostal', 'cp', 'c.p.', 'postal', 'zip']);
+
+                    if (!nombre && !telefono && !telefono2 && !direccion && !poblacion) {
+                        return null;
+                    }
+
+                    const _busqueda = normalizarTextoW([nombre, telefono, telefono2, direccion, poblacion, provincia, codigoPostal].join(' '));
+
+                    return {
+                        id: 'cli_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 7),
+                        nombre,
+                        telefono,
+                        telefono2,
+                        direccion,
+                        poblacion,
+                        provincia,
+                        codigoPostal,
+                        _busqueda,
+                        _telLimpio: normalizarTelefonoClaveW(telefono),
+                        _tel2Limpio: normalizarTelefonoClaveW(telefono2)
+                    };
+                }
+
+                self.onmessage = function(e) {
+                    try {
+                        const { payload, isString } = e.data;
+                        const workbook = isString
+                            ? XLSX.read(payload, { type: 'string' })
+                            : XLSX.read(new Uint8Array(payload), { type: 'array' });
+                        const primeraHoja = workbook.SheetNames[0];
+                        if (!primeraHoja) {
+                            self.postMessage({ ok: true, clientes: [] });
+                            return;
+                        }
+                        const hoja = workbook.Sheets[primeraHoja];
+                        const filas = XLSX.utils.sheet_to_json(hoja, { defval: '' });
+                        const clientesProcesados = [];
+                        for (let i = 0; i < filas.length; i++) {
+                            const mapped = mapearFilaW(filas[i], i);
+                            if (mapped) clientesProcesados.push(mapped);
+                        }
+                        self.postMessage({ ok: true, clientes: clientesProcesados });
+                    } catch (err) {
+                        self.postMessage({ ok: false, error: err && err.message ? err.message : 'Error de parseo' });
+                    }
+                };
+            `;
+
+            const blob = new Blob([codigoWorker], { type: 'application/javascript' });
+            const workerUrl = URL.createObjectURL(blob);
+            workerParseo = new Worker(workerUrl);
+            URL.revokeObjectURL(workerUrl);
+            return workerParseo;
+        }
+
+        function parsearDatosEnSegundoPlano(payload, isString) {
+            return new Promise((resolve, reject) => {
+                const worker = obtenerWorkerParseo();
+                if (!worker) {
+                    try {
+                        const workbook = isString
+                            ? XLSX.read(payload, { type: 'string' })
+                            : XLSX.read(new Uint8Array(payload), { type: 'array' });
+                        const primeraHoja = workbook.SheetNames[0];
+                        if (!primeraHoja) return resolve([]);
+                        const hoja = workbook.Sheets[primeraHoja];
+                        const filas = XLSX.utils.sheet_to_json(hoja, { defval: '' });
+                        const res = filas
+                            .map((fila, idx) => mapearFilaExcel(fila, idx))
+                            .filter(c => c.nombre || c.telefono || c.telefono2 || c.direccion || c.poblacion);
+                        resolve(res);
+                    } catch (err) {
+                        reject(err);
+                    }
+                    return;
+                }
+
+                const onMessage = (event) => {
+                    worker.removeEventListener('message', onMessage);
+                    worker.removeEventListener('error', onError);
+                    if (event.data && event.data.ok) {
+                        resolve(event.data.clientes || []);
+                    } else {
+                        reject(new Error((event.data && event.data.error) || 'Error en worker'));
+                    }
+                };
+
+                const onError = (err) => {
+                    worker.removeEventListener('message', onMessage);
+                    worker.removeEventListener('error', onError);
+                    reject(err);
+                };
+
+                worker.addEventListener('message', onMessage);
+                worker.addEventListener('error', onError);
+                worker.postMessage({ payload, isString });
+            });
+        }
+
+        function procesarArchivoExcel(file) {
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                try {
+                    mostrarToast('Procesando archivo...', 'Leyendo filas en segundo plano.');
+                    const nuevosClientes = await parsearDatosEnSegundoPlano(e.target.result, false);
+
+                    if (nuevosClientes.length === 0) {
+                        mostrarToast('Sin registros válidos', 'Revisa que el archivo tenga columnas como Nombre, Teléfono o Dirección.');
+                        return;
+                    }
+
+                    clientes = [...nuevosClientes, ...clientes];
+                    guardarEnLocalStorage();
+                    actualizarSelectorProvincias();
+                    limiteMostrado = LOTE_TAMANO;
+                    aplicarFiltrosYRenderizar();
+                    mostrarToast('Importación completada', `Se cargaron ${nuevosClientes.length} cliente${nuevosClientes.length === 1 ? '' : 's'}.`);
+                } catch (error) {
+                    console.error('Error al leer archivo Excel/CSV:', error);
+                    mostrarToast('Error al leer archivo', 'Asegúrate de que el archivo Excel o CSV no esté dañado.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function configurarEventosArchivos() {
+            const inputs = ['input-excel-header', 'input-excel-drop', 'input-excel-empty'];
+            inputs.forEach((id) => {
+                const input = document.getElementById(id);
+                if (!input) return;
+                input.addEventListener('change', (e) => {
+                    const archivo = e.target.files && e.target.files[0];
+                    if (archivo) {
+                        procesarArchivoExcel(archivo);
+                        e.target.value = '';
+                    }
+                });
+            });
+
+            const dropZone = document.getElementById('drop-zone');
+            if (!dropZone) return;
+
+            ['dragenter', 'dragover'].forEach((evtName) => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.add('border-emerald-500', 'bg-emerald-50/40');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach((evtName) => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.remove('border-emerald-500', 'bg-emerald-50/40');
+                });
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const archivo = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (archivo) {
+                    procesarArchivoExcel(archivo);
+                }
+            });
+        }
+
+        function abrirModalConfirmacion({ titulo, texto, textoBoton = 'Confirmar', onConfirmar }) {
+            accionConfirmacionPendiente = onConfirmar;
+            document.getElementById('modal-confirmar-titulo').textContent = titulo;
+            document.getElementById('modal-confirmar-texto').textContent = texto;
+            document.getElementById('btn-confirmar-accion').textContent = textoBoton;
+            document.getElementById('modal-confirmar').classList.remove('hidden');
+        }
+
+        function cerrarModalConfirmar() {
+            accionConfirmacionPendiente = null;
+            document.getElementById('modal-confirmar').classList.add('hidden');
+        }
+
+        function abrirModalCliente(idCliente = null) {
+            const form = document.getElementById('form-cliente');
+            form.reset();
+            document.getElementById('cliente-id').value = '';
+
+            if (idCliente) {
+                const encontrado = clientes.find(c => String(c.id) === String(idCliente));
+                if (!encontrado) return;
+                document.getElementById('modal-cliente-titulo').textContent = 'Editar cliente';
+                document.getElementById('cliente-id').value = encontrado.id;
+                document.getElementById('cliente-nombre').value = encontrado.nombre;
+                document.getElementById('cliente-telefono').value = encontrado.telefono;
+                document.getElementById('cliente-telefono2').value = encontrado.telefono2;
+                document.getElementById('cliente-direccion').value = encontrado.direccion;
+                document.getElementById('cliente-poblacion').value = encontrado.poblacion;
+                document.getElementById('cliente-provincia').value = encontrado.provincia;
+                document.getElementById('cliente-cp').value = encontrado.codigoPostal;
+            } else {
+                document.getElementById('modal-cliente-titulo').textContent = 'Nuevo cliente';
+            }
+
+            document.getElementById('modal-cliente').classList.remove('hidden');
+        }
+
+        function cerrarModalCliente() {
+            document.getElementById('modal-cliente').classList.add('hidden');
+        }
+
+        function guardarClienteFormulario(event) {
+            event.preventDefault();
+            const idExistente = document.getElementById('cliente-id').value.trim();
+            const datos = {
+                id: idExistente || undefined,
+                nombre: document.getElementById('cliente-nombre').value.trim(),
+                telefono: document.getElementById('cliente-telefono').value.trim(),
+                telefono2: document.getElementById('cliente-telefono2').value.trim(),
+                direccion: document.getElementById('cliente-direccion').value.trim(),
+                poblacion: document.getElementById('cliente-poblacion').value.trim(),
+                provincia: document.getElementById('cliente-provincia').value.trim(),
+                codigoPostal: document.getElementById('cliente-cp').value.trim()
+            };
+
+            const clienteEnriquecido = enriquecerCliente(datos);
+
+            if (idExistente) {
+                clientes = clientes.map(c => String(c.id) === idExistente ? clienteEnriquecido : c);
+                mostrarToast('Cliente actualizado', `Se guardaron los cambios de ${clienteEnriquecido.nombre}.`);
+            } else {
+                clientes = [clienteEnriquecido, ...clientes];
+                mostrarToast('Cliente añadido', `Se agregó a ${clienteEnriquecido.nombre}.`);
+            }
+
+            guardarEnLocalStorage();
+            actualizarSelectorProvincias();
+            aplicarFiltrosYRenderizar();
+            cerrarModalCliente();
+        }
+
+        function eliminarClienteIndividual(idCliente) {
+            const objetivo = clientes.find(c => String(c.id) === String(idCliente));
+            if (!objetivo) return;
+
+            abrirModalConfirmacion({
+                titulo: '¿Eliminar este cliente?',
+                texto: `Se eliminará a "${objetivo.nombre || 'Cliente sin nombre'}" de tu base de datos.`,
+                textoBoton: 'Eliminar cliente',
+                onConfirmar: () => {
+                    clientes = clientes.filter(c => String(c.id) !== String(idCliente));
+                    guardarEnLocalStorage();
+                    actualizarSelectorProvincias();
+                    aplicarFiltrosYRenderizar();
+                    mostrarToast('Cliente eliminado', `Se eliminó a ${objetivo.nombre || 'el cliente'}.`);
+                }
+            });
+        }
+
+        function confirmarEliminarFiltrados() {
+            const idsFiltrados = new Set(clientesFiltradosActuales.map(c => String(c.id)));
+            const cantidad = idsFiltrados.size;
+            if (cantidad === 0) return;
+
+            abrirModalConfirmacion({
+                titulo: '¿Eliminar clientes filtrados?',
+                texto: `Se eliminarán los ${cantidad} cliente${cantidad === 1 ? '' : 's'} que coinciden con el filtro actual.`,
+                textoBoton: `Eliminar ${cantidad}`,
+                onConfirmar: () => {
+                    clientes = clientes.filter(c => !idsFiltrados.has(String(c.id)));
+                    guardarEnLocalStorage();
+                    actualizarSelectorProvincias();
+                    limiteMostrado = LOTE_TAMANO;
+                    aplicarFiltrosYRenderizar();
+                    mostrarToast('Filtrados eliminados', `Se eliminaron ${cantidad} cliente${cantidad === 1 ? '' : 's'}.`);
+                }
+            });
+        }
+
+        function confirmarLimpiarDatos() {
+            abrirModalConfirmacion({
+                titulo: '¿Borrar todos los clientes?',
+                texto: 'Esta acción eliminará toda la lista guardada en este navegador.',
+                textoBoton: 'Sí, borrar todo',
+                onConfirmar: () => {
+                    clientes = [];
+                    localStorage.removeItem(STORAGE_KEY);
+                    actualizarSelectorProvincias();
+                    aplicarFiltrosYRenderizar();
+                    mostrarToast('Base de datos vacía', 'Se eliminaron todos los clientes.');
+                }
+            });
+        }
+
+        function construirTextoWhatsApp(cliente) {
+            const lineas = [
+                `👤 Nombre: ${cliente.nombre || ''}`,
+                `📞 Teléfono: ${cliente.telefono || ''}`
+            ];
+            if (cliente.telefono2) {
+                lineas.push(`📞 Teléfono 2: ${cliente.telefono2}`);
+            }
+            lineas.push(`📍 Dirección: ${cliente.direccion || ''}`);
+            return lineas.join('\n');
+        }
+
+        async function copiarTextoAlPortapapeles(texto) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(texto);
+                return;
+            }
+            const textarea = document.createElement('textarea');
+            textarea.value = texto;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+
+        async function copiarParaWhatsApp(idCliente) {
+            const cliente = clientes.find(c => String(c.id) === String(idCliente));
+            if (!cliente) return;
+
+            const texto = construirTextoWhatsApp(cliente);
+            try {
+                await copiarTextoAlPortapapeles(texto);
+                mostrarToast('Copiado para WhatsApp', `Datos de ${cliente.nombre || 'cliente'} listos para pegar.`);
+            } catch (error) {
+                console.error('Error al copiar:', error);
+                mostrarToast('Error al copiar', 'No se pudo copiar al portapapeles.');
+            }
+        }
+
+        function abrirEnWhatsApp(idCliente) {
+            const cliente = clientes.find(c => String(c.id) === String(idCliente));
+            if (!cliente) return;
+
+            const texto = construirTextoWhatsApp(cliente);
+            const telDestino = normalizarTelefonoClave(cliente.telefono || cliente.telefono2);
+            const url = telDestino
+                ? `https://wa.me/${telDestino}?text=${encodeURIComponent(texto)}`
+                : `https://wa.me/?text=${encodeURIComponent(texto)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function calcularCompletitudCliente(cliente) {
+            const campos = [
+                { valor: cliente.nombre, peso: 2 },
+                { valor: cliente.telefono, peso: 2 },
+                { valor: cliente.telefono2, peso: 2 },
+                { valor: cliente.direccion, peso: 3 },
+                { valor: cliente.poblacion, peso: 2 },
+                { valor: cliente.provincia, peso: 2 },
+                { valor: cliente.codigoPostal, peso: 2 }
+            ];
+
+            let puntuacion = 0;
+            for (const campo of campos) {
+                const limpio = String(campo.valor || '').trim();
+                if (limpio) {
+                    puntuacion += campo.peso;
+                    puntuacion += Math.min(limpio.length, 40) * 0.05;
+                }
+            }
+            return puntuacion;
+        }
+
+        function fusionarInformacionFaltante(principal, secundario) {
+            const fusionado = { ...principal };
+            const camposTexto = ['nombre', 'telefono', 'telefono2', 'direccion', 'poblacion', 'provincia', 'codigoPostal'];
+
+            for (const campo of camposTexto) {
+                const actual = String(fusionado[campo] || '').trim();
+                const extra = String(secundario[campo] || '').trim();
+                if (!actual && extra) {
+                    fusionado[campo] = extra;
+                }
+            }
+
+            const tel1 = normalizarTelefonoClave(fusionado.telefono);
+            const tel2 = normalizarTelefonoClave(fusionado.telefono2);
+            const secTel1 = normalizarTelefonoClave(secundario.telefono);
+            const secTel2 = normalizarTelefonoClave(secundario.telefono2);
+
+            if (!tel2) {
+                if (secTel1 && secTel1 !== tel1) {
+                    fusionado.telefono2 = secundario.telefono.trim();
+                } else if (secTel2 && secTel2 !== tel1) {
+                    fusionado.telefono2 = secundario.telefono2.trim();
+                }
+            }
+
+            return enriquecerCliente(fusionado);
+        }
+
+        function analizarDuplicadosPorTelefono(listaClientes) {
+            const padre = listaClientes.map((_, idx) => idx);
+
+            function encontrarRaiz(i) {
+                while (padre[i] !== i) {
+                    padre[i] = padre[padre[i]];
+                    i = padre[i];
+                }
+                return i;
+            }
+
+            function unir(i, j) {
+                const raizI = encontrarRaiz(i);
+                const raizJ = encontrarRaiz(j);
+                if (raizI !== raizJ) {
+                    padre[raizJ] = raizI;
+                }
+            }
+
+            const mapaTelefonoAIndice = new Map();
+            listaClientes.forEach((cliente, idx) => {
+                const telefonos = [
+                    normalizarTelefonoClave(cliente.telefono),
+                    normalizarTelefonoClave(cliente.telefono2)
+                ].filter(t => t.length >= 6);
+
+                const telefonosUnicosCliente = [...new Set(telefonos)];
+                telefonosUnicosCliente.forEach(tel => {
+                    if (mapaTelefonoAIndice.has(tel)) {
+                        unir(mapaTelefonoAIndice.get(tel), idx);
+                    } else {
+                        mapaTelefonoAIndice.set(tel, idx);
+                    }
+                });
+            });
+
+            const grupos = new Map();
+            listaClientes.forEach((_, idx) => {
+                const raiz = encontrarRaiz(idx);
+                if (!grupos.has(raiz)) grupos.set(raiz, []);
+                grupos.get(raiz).push(idx);
+            });
+
+            const indicesAEliminar = new Set();
+            const mapaReemplazos = new Map();
+            let gruposDuplicados = 0;
+
+            grupos.forEach((indicesGrupo) => {
+                if (indicesGrupo.length <= 1) return;
+
+                gruposDuplicados++;
+                const ordenados = [...indicesGrupo].sort((a, b) => {
+                    const diff = calcularCompletitudCliente(listaClientes[b]) - calcularCompletitudCliente(listaClientes[a]);
+                    return diff !== 0 ? diff : a - b;
+                });
+
+                const idxGanador = ordenados[0];
+                let mejorRegistro = { ...listaClientes[idxGanador] };
+
+                for (let i = 1; i < ordenados.length; i++) {
+                    const idxDuplicado = ordenados[i];
+                    mejorRegistro = fusionarInformacionFaltante(mejorRegistro, listaClientes[idxDuplicado]);
+                    indicesAEliminar.add(idxDuplicado);
+                }
+
+                mapaReemplazos.set(idxGanador, enriquecerCliente(mejorRegistro));
+            });
+
+            const clientesResultantes = listaClientes
+                .map((cliente, idx) => {
+                    if (indicesAEliminar.has(idx)) return null;
+                    return mapaReemplazos.get(idx) || cliente;
+                })
+                .filter(Boolean);
+
+            return {
+                clientesResultantes,
+                eliminadosCount: indicesAEliminar.size,
+                gruposDuplicados
+            };
+        }
+
+        function confirmarEliminarDuplicadosTelefono() {
+            if (clientes.length < 2) {
+                mostrarToast('Sin duplicados', 'Necesitas al menos 2 clientes para buscar teléfonos repetidos.');
+                return;
+            }
+
+            const resultado = analizarDuplicadosPorTelefono(clientes);
+            if (resultado.eliminadosCount === 0) {
+                mostrarToast('Todo limpio', 'No se encontraron teléfonos duplicados.');
+                return;
+            }
+
+            abrirModalConfirmacion({
+                titulo: '¿Eliminar teléfonos duplicados?',
+                texto: `Se encontraron ${resultado.gruposDuplicados} grupo${resultado.gruposDuplicados === 1 ? '' : 's'} con teléfono repetido. Se eliminarán ${resultado.eliminadosCount} registro${resultado.eliminadosCount === 1 ? '' : 's'} y se conservará el que tenga más información.`,
+                textoBoton: 'Sí, conservar el más completo',
+                onConfirmar: () => {
+                    clientes = resultado.clientesResultantes;
+                    guardarEnLocalStorage();
+                    actualizarSelectorProvincias();
+                    aplicarFiltrosYRenderizar();
+                    mostrarToast(
+                        'Duplicados eliminados',
+                        `Se eliminaron ${resultado.eliminadosCount} registro${resultado.eliminadosCount === 1 ? '' : 's'} duplicado${resultado.eliminadosCount === 1 ? '' : 's'}.`
+                    );
+                }
+            });
+        }
+
+        function descargarPlantillaExcel() {
+            try {
+                const filasEjemplo = [
+                    {
+                        'Nombre': 'Leticia molero',
+                        'Teléfono': '666873981',
+                        'Teléfono 2': '952445566',
+                        'Dirección': 'Calle Diego de Almaguer 5, 2-6',
+                        'Población': 'Málaga',
+                        'Provincia': 'Málaga',
+                        'Código Postal': '29006'
+                    },
+                    {
+                        'Nombre': 'Elena Martín Domínguez',
+                        'Teléfono': '678998877',
+                        'Teléfono 2': '',
+                        'Dirección': 'Calle Real 10',
+                        'Población': 'Marbella',
+                        'Provincia': 'Málaga',
+                        'Código Postal': '29601'
+                    }
+                ];
+
+                const worksheet = XLSX.utils.json_to_sheet(filasEjemplo);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'Clientes');
+                XLSX.writeFile(workbook, 'plantilla-clientes-whatsapp.xlsx');
+                mostrarToast('Plantilla descargada', 'Se generó plantilla-clientes-whatsapp.xlsx');
+            } catch (error) {
+                console.error('Error generando plantilla Excel:', error);
+                mostrarToast('Error', 'No se pudo generar la plantilla Excel.');
+            }
+        }
+
+        function cargarDatosEjemplo() {
+            const ejemplos = [
+                {
+                    nombre: 'Leticia molero',
+                    telefono: '666873981',
+                    telefono2: '952001122',
+                    direccion: 'Calle Diego de Almaguer 5, 2-6',
+                    poblacion: 'Málaga',
+                    provincia: 'Málaga',
+                    codigoPostal: '29015'
+                },
+                {
+                    nombre: 'Sofía Herrera López',
+                    telefono: '622334455',
+                    telefono2: '',
+                    direccion: 'Paseo Marítimo 12',
+                    poblacion: 'Fuengirola',
+                    provincia: 'Málaga',
+                    codigoPostal: '29640'
+                },
+                {
+                    nombre: 'David Ortega Sanz',
+                    telefono: '633445566',
+                    telefono2: '699887766',
+                    direccion: 'Calle Mayor 8, portal 4',
+                    poblacion: 'Granada',
+                    provincia: 'Granada',
+                    codigoPostal: '18001'
+                }
+            ].map((item, idx) => enriquecerCliente(item, idx));
+
+            clientes = [...ejemplos, ...clientes];
+            guardarEnLocalStorage();
+            actualizarSelectorProvincias();
+            limiteMostrado = LOTE_TAMANO;
+            aplicarFiltrosYRenderizar();
+            mostrarToast('Ejemplo cargado', 'Se añadieron 3 clientes de prueba.');
+        }
+
+        function abrirModalNube() {
+            const urlGuardada = localStorage.getItem(SHEETS_URL_KEY) || '';
+            document.getElementById('input-sheets-url').value = urlGuardada;
+            document.getElementById('modal-nube').classList.remove('hidden');
+        }
+
+        function cerrarModalNube() {
+            document.getElementById('modal-nube').classList.add('hidden');
+        }
+
+        function descargarAppComoIndex() {
+            try {
+                const htmlCompleto = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlCompleto], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const enlace = document.createElement('a');
+                enlace.href = url;
+                enlace.download = 'index.html';
+                document.body.appendChild(enlace);
+                enlace.click();
+                document.body.removeChild(enlace);
+                URL.revokeObjectURL(url);
+                mostrarToast('Descargado index.html', 'Listo para subir gratis a Netlify Drop o GitHub Pages.');
+            } catch (error) {
+                console.error('Error al descargar index.html:', error);
+                mostrarToast('Error', 'No se pudo descargar index.html.');
+            }
+        }
+
+        async function sincronizarDesdeSheets() {
+            const inputUrl = document.getElementById('input-sheets-url');
+            const url = inputUrl.value.trim();
+
+            if (!url) {
+                mostrarToast('Enlace vacío', 'Pega el enlace CSV publicado de Google Sheets.');
+                return;
+            }
+
+            try {
+                localStorage.setItem(SHEETS_URL_KEY, url);
+                mostrarToast('Sincronizando...', 'Descargando y procesando datos desde Google Sheets.');
+
+                const respuesta = await fetch(url, { cache: 'no-store' });
+                if (!respuesta.ok) {
+                    throw new Error(`HTTP ${respuesta.status}`);
+                }
+
+                const textoCsv = await respuesta.text();
+                const importados = await parsearDatosEnSegundoPlano(textoCsv, true);
+
+                if (importados.length === 0) {
+                    mostrarToast('Sin datos', 'La hoja sincronizada no devolvió filas válidas.');
+                    return;
+                }
+
+                clientes = importados;
+                guardarEnLocalStorage();
+                actualizarSelectorProvincias();
+                limiteMostrado = LOTE_TAMANO;
+                aplicarFiltrosYRenderizar();
+                cerrarModalNube();
+                mostrarToast('Sincronización lista', `Se cargaron ${importados.length} cliente${importados.length === 1 ? '' : 's'} desde Google Sheets.`);
+            } catch (error) {
+                console.error('Error sincronizando Google Sheets:', error);
+                mostrarToast('Error de sincronización', 'Verifica que el enlace sea un CSV público de Google Sheets.');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const btnConfirmar = document.getElementById('btn-confirmar-accion');
+            if (btnConfirmar) {
+                btnConfirmar.addEventListener('click', () => {
+                    const fn = accionConfirmacionPendiente;
+                    cerrarModalConfirmar();
+                    if (typeof fn === 'function') {
+                        fn();
+                    }
+                });
+            }
+
+            cargarDesdeLocalStorage();
+            configurarEventosArchivos();
+            actualizarSelectorProvincias();
+            aplicarFiltrosYRenderizar();
+        });
+    </script>
+
+</body></html>
